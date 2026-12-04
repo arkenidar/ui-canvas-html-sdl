@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+    <title>text-areas — html canvas demo</title>
+    <style>
+        html,
+        body {
+            margin: 0;
+            height: 100%;
+            background: #0d1117;
+            overflow: hidden;
+        }
+        #stage {
+            display: block;
+            touch-action: none;
+            cursor: default;
+        }
+        #err {
+            position: fixed;
+            left: 12px;
+            bottom: 12px;
+            color: #ffb3b3;
+            font: 13px system-ui, sans-serif;
+            display: none;
+        }
+    </style>
+</head>
+
+<body>
+    <canvas id="stage"></canvas>
+    <div id="err"></div>
+    <script src="../js/browser/canvas.js"></script>
+    <script>
+        (function () {
+            var canvas = document.getElementById('stage');
+            var err = document.getElementById('err');
+            // The scene spec is the single source of truth (also read by the Nim build).
+            fetch('../../demos/text-areas.json')
+                .then(function (r) { return r.json(); })
+                .then(function (scene) {
+                    new window.CanvasWidgetApp(canvas, scene).start();
+                })
+                .catch(function (e) {
+                    err.style.display = 'block';
+                    err.textContent = 'Could not load demos/text-areas.json — serve the repo root (tools/serve.sh), then open this page over http. (' + e + ')';
+                });
+        })();
+    </script>
+</body>
+
+</html>

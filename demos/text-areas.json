@@ -1,0 +1,46 @@
+{
+  "title": "text-areas",
+  "logical": {
+    "landscape": { "w": 640, "h": 480 },
+    "portrait": { "w": 480, "h": 640 }
+  },
+  "background": "#1a2230",
+  "widgets": [
+    {
+      "type": "text", "id": "title",
+      "text": "Text Areas",
+      "x": 0.05, "y": 0.045, "w": 0.9, "align": "center",
+      "size": 30, "color": "#f2f6fb"
+    },
+    {
+      "type": "text", "id": "subtitle",
+      "text": "labels · paragraphs · text-field · text-area · button",
+      "x": 0.05, "y": 0.115, "w": 0.9, "align": "center",
+      "size": 15, "color": "#9fb2cc"
+    },
+    {
+      "type": "paragraph", "id": "intro",
+      "text": "One scene spec renders identically on the HTML <canvas> and on the SDL2 + Cairo + Pango build. This paragraph is word-wrapped with the same algorithm in both runtimes.",
+      "x": 0.12, "y": 0.185, "w": 0.76, "align": "left",
+      "size": 14, "color": "#c8d4e6", "lineHeight": 1.5
+    },
+    {
+      "type": "text-field", "id": "name",
+      "x": 0.25, "y": 0.42, "w": 0.5, "h": 0.075,
+      "value": "", "placeholder": "type your name",
+      "size": 15, "color": "#e8eef7"
+    },
+    {
+      "type": "text-area", "id": "notes",
+      "x": 0.25, "y": 0.545, "w": 0.5, "h": 0.26,
+      "value": "", "placeholder": "multi-line notes…",
+      "size": 14, "color": "#e8eef7", "lineHeight": 1.4
+    },
+    {
+      "type": "button", "id": "btn",
+      "label": "Click me",
+      "x": 0.35, "y": 0.865, "w": 0.3, "h": 0.085,
+      "size": 15
+    }
+  ]
+}
