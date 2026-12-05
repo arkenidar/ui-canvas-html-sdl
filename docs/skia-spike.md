@@ -1,45 +1,50 @@
-# Skia native spike (pixel-fidelity experiment)
+# Skia native backend (pixel-fidelity experiment)
 
-Replaces the Cairo+Pango "hackitecture" with **native Skia** (the browser's own
-renderer) as a `gfx`-facade backend — to reach pixel-fidelity with the browser
-canvas, and to get a first-class renderer for the Android NDK path.
+Native **Skia** (the browser's own renderer) as a second backend, co-existing
+with the Cairo+Pango backend (`sdl/nim/src/widgets.nim`) — to push toward
+pixel-fidelity with the browser canvas and get a first-class renderer for the
+Android NDK path.
+
+- Cairo+Pango backend: `sdl/nim/src/widgets.nim` (nim-gfx) — unchanged.
+- Skia backend: `sdl/nim/src/skia/` (skia_bindings.nim + widgets_skia.nim).
 
 ## Status: NOT pixel-perfect yet (work in progress)
 
-This is a working proof, not a finished backend. Measured against the browser
-reference (`html.png`, 640×480):
+Working proof, not a finished backend. Measured against the browser reference
+(`html.png`, 640×480), fuzz 0:
 
-| renderer | diff vs browser | shapes | text (region differ) |
-|---|---|---|---|
-| Cairo+Pango (native) | 21,772 px (7.09%) | pixel-perfect | 9.8–29.5% |
-| **Skia (this spike)** | **14,734 px (4.80%)** | **pixel-perfect** | **4.6–12.3%** |
+| renderer | diff vs browser | shapes |
+|---|---|---|
+| Cairo+Pango (native) | 21,772 px (7.09%) | pixel-perfect |
+| **Skia (this backend, HarfBuzz+metrics)** | **17,896 px (5.82%)** | **pixel-perfect** |
+| *(naive drawString spike, unshaped)* | 14,734 px (4.80%) | pixel-perfect |
 
 - Shapes / background / boxes / button: **bit-identical** to the browser.
-- Text: closer than Cairo+Pango, but **not bit-identical yet**.
+- Text: **closer than Cairo+Pango (~18% fewer differing px)**, but not bit-identical.
+- The naive `drawString` spike scored 4.80% by luck (unshaped + a guessed
+  baseline); the principled backend (SkShaper + exact metrics + fontconfig font)
+  lands at 5.82% — better than Cairo+Pango, not yet zero.
 
-## Why text isn't pixel-perfect yet (and what's being done)
+## What's already applied (the "pixel-perfect push")
 
-1. **Unshaped text** — the spike uses `SkCanvas::drawString` (no HarfBuzz
-   shaping/kerning; the browser kerns). → *being fixed:* SkShaper + HarfBuzz.
-2. **Approximate baseline** — `ascent = 0.8*size` guess. → *being fixed:*
-   `SkFont::getMetrics()` for exact ascent/descent.
-3. **AA/hinting/gamma** — Skia defaults vs Chromium's canvas-2D config. →
-   *being tuned.*
+1. **SkShaper (HarfBuzz)** — shaped/kerning text, not `drawString`.
+2. **`SkFont::getMetrics()`** — exact ascent/descent for the `top`/`middle` baseline.
+3. **fontconfig-resolved font** — Noto Sans (what `sans-serif` resolves to here).
 
-## Expected outcome (attempted, not guaranteed)
+## Why it's still not bit-exact (known, tuneable)
 
-These fixes should take the text diff toward ~0 for a pinned font. Bit-exact
-equality with Chromium is *attempted but not guaranteed*: Chromium's Blink text
-stack has version-specific AA heuristics and font fallback that must be matched
-deliberately. This file will be updated with the re-measured numbers.
+- **Blink's exact shaping/AA/hinting/gamma config** — Chromium wraps Skia with its
+  own text stack; bare Skia+SkShaper defaults don't reproduce it bit-for-bit.
+- **The exact `top` baseline metric** and subpixel positioning need matching.
+- Font fallback + version differences (HarfBuzz/Skia/FreeType) remain a moving target.
 
 ## Reproduce
 
 ```sh
+# one-time: build Skia + HarfBuzz via vcpkg
 vcpkg install 'skia[core,freetype,fontconfig,harfbuzz]' --triplet x64-linux-release
-# link all installed static libs (see spike/skia_render.nim for the importcpp bindings)
-nim cpp -d:release --passL:"-Wl,--start-group <all .a> -Wl,--end-group -lpthread -ldl -lm" spike/skia_render.nim
-./spike/skia_render
-convert -size 640x480 -depth 8 bgra:screenshots/skia_raw.bin screenshots/skia.png
+# build + link + render (see sdl/nim/build_skia.sh for the link flags)
+./sdl/nim/build_skia.sh            # -> screenshots/skia.png
 compare -metric AE screenshots/skia.png screenshots/html.png null:
 ```
+
