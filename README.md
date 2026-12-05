@@ -61,3 +61,8 @@ node html/js/headless/shot.js http://localhost:8000/html/tests/text-areas.html s
 clipboard · drag-select + click-to-caret-x parity · IME composition events ·
 multi-touch gestures · `image` widget · bold weight · per-orientation re-layout ·
 text-area inner scroll.
+
+## License
+
+[MIT](LICENSE) — see also nim-gfx's [NOTICE.md](https://github.com/arkenidar/nim-gfx/blob/main/NOTICE.md)
+for the third-party native libraries (SDL2, Cairo, Pango, FreeType, fontconfig).
