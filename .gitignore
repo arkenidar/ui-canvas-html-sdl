@@ -5,3 +5,5 @@ screenshots/
 node_modules/
 # compiled demo binary (nim c emits it next to the source)
 sdl/tests/text_areas
+# nim js generated output (spike)
+html/tests/text_areas_js.js

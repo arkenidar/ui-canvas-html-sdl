@@ -1,0 +1,19 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>text-areas — nim→js spike (same scene, rendered by Nim compiled to JS)</title>
+    <style>
+        body { margin: 0; background: #0d1117; }
+    </style>
+</head>
+
+<body>
+    <!-- The scene (demos/text-areas.json) is embedded at compile time by the Nim
+         build; this page just provides the canvas and loads the generated JS. -->
+    <canvas id="stage" width="640" height="480"></canvas>
+    <script src="text_areas_js.js"></script>
+</body>
+
+</html>

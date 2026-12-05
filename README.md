@@ -62,6 +62,21 @@ clipboard · drag-select + click-to-caret-x parity · IME composition events ·
 multi-touch gestures · `image` widget · bold weight · per-orientation re-layout ·
 text-area inner scroll.
 
+## Nim → JS spike (single-source proof)
+
+`html/tests/text_areas_js.nim` compiles the same scene to JavaScript via Nim's
+JS backend and renders it on a `<canvas>` through thin `importjs` bindings —
+proving one Nim source could drive both SDL2 and the browser.
+
+```sh
+nim js html/tests/text_areas_js.nim       # -> html/tests/text_areas_js.js
+./tools/serve.sh                           # then open http://localhost:8000/html/tests/text-areas-js.html
+```
+
+The render is **pixel-identical** to `canvas.js` (`compare -metric AE` → 0),
+because both go through Chromium's canvas + Skia. This is a proof-of-concept,
+not wired into the app; the production path remains the mirrored JS + Nim pair.
+
 ## License
 
 [MIT](LICENSE) — see also nim-gfx's [NOTICE.md](https://github.com/arkenidar/nim-gfx/blob/main/NOTICE.md)
