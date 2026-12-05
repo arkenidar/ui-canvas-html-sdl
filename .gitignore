@@ -7,3 +7,5 @@ node_modules/
 sdl/tests/text_areas
 # nim js generated output (spike)
 html/tests/text_areas_js.js
+# skia spike compiled binary
+spike/skia_render

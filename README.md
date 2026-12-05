@@ -77,6 +77,14 @@ The render is **pixel-identical** to `canvas.js` (`compare -metric AE` → 0),
 because both go through Chromium's canvas + Skia. This is a proof-of-concept,
 not wired into the app; the production path remains the mirrored JS + Nim pair.
 
+## Skia native spike (pixel-fidelity experiment)
+
+`spike/skia_render.nim` renders the same scene with **native Skia** (via Nim
+`importcpp`), the browser's own renderer — aiming at pixel-fidelity with the
+HTML canvas. It already matches shapes bit-exactly and beats Cairo+Pango on
+text; the remaining text gap (HarfBuzz shaping + exact metrics + AA) is being
+closed. See `docs/skia-spike.md`.
+
 ## License
 
 [MIT](LICENSE) — see also nim-gfx's [NOTICE.md](https://github.com/arkenidar/nim-gfx/blob/main/NOTICE.md)
