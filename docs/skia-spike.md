@@ -5,6 +5,15 @@ with the Cairo+Pango backend (`sdl/nim/src/widgets.nim`) — to push toward
 pixel-fidelity with the browser canvas and get a first-class renderer for the
 Android NDK path.
 
+## About Skia
+
+> Skia is an open source 2D graphics library which provides common APIs that work
+> across a variety of hardware and software platforms. It serves as the graphics
+> engine for Google Chrome and ChromeOS, Android, Flutter, Mozilla Firefox and
+> Firefox OS, and many other products.
+>
+> — [skia.org/docs](https://skia.org/docs/)
+
 - Cairo+Pango backend: `sdl/nim/src/widgets.nim` (nim-gfx) — unchanged.
 - Skia backend: `sdl/nim/src/skia/` (skia_bindings.nim + widgets_skia.nim).
 
