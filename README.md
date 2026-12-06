@@ -1,5 +1,11 @@
 # ui-canvas-html-sdl
 
+> ⏳ **Time capsule** — historical record, frozen. See
+> [`docs/time-capsule.md`](docs/time-capsule.md) for the full design discourse and its
+> conclusion. Active development continues at
+> **[arkenidar/nim-gui](https://github.com/arkenidar/nim-gui)**.
+
+
 Two **equivalent, interactive canvas demos** driven by one shared scene spec —
 the mapping between the HTML `<canvas>` and a native SDL build. The HTML side is
 the prototype/definition vehicle; the SDL side mirrors it 1:1.
