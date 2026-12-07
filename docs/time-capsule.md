@@ -6,6 +6,7 @@
 >
 > **Date:** December 2026 · **Status:** FROZEN — historical record. Active
 > development continues at **[arkenidar/nim-gui](https://github.com/arkenidar/nim-gui)**.
+> ⚠️ Superseded in places — see the **Postscript** at the end (appended 2026-12-07).
 
 ## Provenance & purpose
 
@@ -119,3 +120,92 @@ gcc/clang · Emscripten · NDK are the shippers.
 The story continues at **[arkenidar/nim-gui](https://github.com/arkenidar/nim-gui)**
 (the toolkit) on **[arkenidar/nim-gfx](https://github.com/arkenidar/nim-gfx)**
 (the foundation, after the drop-Pango refactor).
+
+## Postscript — what happened next (appended 2026-12-07)
+
+> The frozen record above ends at "the story continues at nim-gui". This
+> postscript records what actually happened next — including two corrections and
+> one reversal. It only appends; the frozen text above is left intact.
+
+### Corrections (superseding the frozen text)
+
+- **WASM target** (the "Nim targets" line): `nim c --os:emscripten` was **removed
+  in Nim 2.x**. The working invocation is
+  `nim c --os:standalone --cpu:wasm32 -d:emscripten --threads:off`, plus a
+  `panicoverride.nim` in the project dir (`--os:standalone` requires `proc panic`
+  and `proc rawoutput`). Recipe + rationale: `nim-gfx/wasm/README.md`.
+- **pixel-fidelity** was **not** retired — the WASM port re-achieved it (below).
+
+### Reversal — pixel-fidelity, via WASM
+
+The frozen text retired pixel-fidelity because *matching the browser's own canvas*
+was arbitrary (each browser is a different engine). The WASM port inverts this:
+**ship our own deterministic renderer as WASM, and the browser is demoted to a dumb
+framebuffer** — so the render buffer is bit-identical across vendors.
+
+Proven by `hash_test.nim` (shapes + text → an in-memory ARGB surface → FNV-1a of the
+whole buffer), run as the same WASM in three engines:
+
+| engine | hash |
+|---|---|
+| node (V8) | `898BFE09` |
+| Chromium (V8) | `898BFE09` |
+| Firefox (SpiderMonkey) | `898BFE09` |
+
+The determinism comes from pixman (fixed-point software rasterizer — no GPU/driver
+variance) + HarfBuzz shaping + FreeType grayscale AA + an **embedded** font (no
+system-font fallback) + WASM's fixed float semantics. Caveat: only the *display*
+step (ICC colour management) remains a per-vendor variable; the render buffer itself
+is exact. Commit: `3580808`.
+
+### The destination was built (milestones A–E)
+
+The "wasm-canvas via wasm-c-sdl" diagram was a plan; it is now implemented and
+verified piece-by-piece, then assembled:
+
+| milestone | what | commit |
+|---|---|---|
+| A | `nim → C → Emscripten → WASM` pipeline (`node`) | `8bcc080` |
+| B | SDL2 shell in WASM → `<canvas>` | `f3d0fc0` |
+| C | Cairo (shapes) in WASM | `30fc48b` |
+| D | HarfBuzz + FreeType (text) in WASM | `fe39e62` |
+| E | the full `gfx` facade (`import gfx`) compiles to WASM | `c2e2161` |
+
+A real usage — `rememe-for-nim-gfx` — was then WASM-ified **additively** (native
+build unchanged; the same loop driven by `emscripten_set_main_loop`): `e6eb92d`.
+
+### New measurements
+
+- **drop-Pango parity**: the HarfBuzz+FreeType backend *improved* the browser-parity
+  diff from **7.09%** (Pango, 21,772 px) to **4.12%** (12,667 px) — dropping Pango
+  was a fidelity win, not a regression.
+- **cross-vendor**: bit-identical (the `898BFE09` table above).
+
+### Cross-compile deps (the enabling recipe)
+
+pixman 0.44.2 · cairo 1.18.6 (image + freetype backends) · freetype 2.13.3 ·
+harfbuzz 10.2.0 were cross-compiled to `wasm32-emscripten` with Meson + Emscripten
+(no Pango, no fontconfig, no GLib). The full reproducible recipe — including the
+three non-obvious patches (`pkgconfig` in the cross-file, pthread-off, and
+`CAIRO_NO_MUTEX`/`PIXMAN_NO_TLS`) — is in `nim-gfx/wasm/deps-build.md`.
+
+### Published
+
+- <https://arkenidar.com/web/wasm/> — hub
+- <https://arkenidar.com/web/wasm/gfx/> — nim-gfx shapes + text demo
+- <https://arkenidar.com/web/wasm/rememe/> — the memory game (WASM)
+
+### Other fixes (fallout from the arc)
+
+- **Font loading** (the drop-Pango `family`-no-op): a `setFontFile(path)` override +
+  candidate probing of DejaVu Sans across Linux/Termux paths — commit `73e13ef`
+  (fixes text on Termux).
+- **Responsive canvas**: JS-driven canvas sizing (`innerWidth`/`innerHeight`) fixing
+  the mobile `100vh` overflow + rotation layout — `f5d74f8`/`90b9384` (nim-gfx),
+  `5091ad7`/`f5c10fc`/`4d14a87` (rememe-for-nim-gfx).
+
+### Hand-off (updated)
+
+`nim-gfx` is now the all-C, WASM-capable foundation (native + WASM both working).
+`nim-gui` is **still spec-only** — the toolkit (widgets/scene/layout, WASM-first) is
+the actual next step, not something already underway.
